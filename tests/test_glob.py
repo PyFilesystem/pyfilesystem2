@@ -66,6 +66,23 @@ class TestGlob(unittest.TestCase):
         counts = globber("**/*.py").count()
         self.assertEqual(counts, glob.Counts(files=5, directories=0, data=43))
 
+    def test_recursive_glob_matches_complete_directory_names(self):
+        self.fs.makedirs("my_folder/subdir")
+        self.fs.touch("my_folder/direct.txt")
+        self.fs.touch("my_folder/subdir/nested.txt")
+        self.fs.makedir("my_folder_extra")
+        self.fs.touch("my_folder_extra/unrelated.txt")
+
+        matches = sorted(
+            match.path
+            for match in self.fs.glob("my_folder/**/*")
+            if not match.info.is_dir
+        )
+
+        self.assertEqual(
+            matches, ["/my_folder/direct.txt", "/my_folder/subdir/nested.txt"]
+        )
+
     def test_count_lines(self):
         globber = glob.BoundGlobber(self.fs)
         line_counts = globber("**/*.py").count_lines()

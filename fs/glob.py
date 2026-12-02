@@ -124,7 +124,11 @@ def _translate_glob(pattern):
     recursive = False
     re_patterns = [""]
     for component in iteratepath(pattern):
-        if "**" in component:
+        if component == "**":
+            recursive = True
+            # Consuming path text requires a new directory separator.
+            re_patterns.append("(?:/.*)?")
+        elif "**" in component:
             recursive = True
             split = component.split("**")
             split_re = [_translate(s) for s in split]
