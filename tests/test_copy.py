@@ -10,7 +10,9 @@ import unittest
 from parameterized import parameterized
 
 import fs.copy
-from fs import open_fs
+from fs import errors, open_fs
+from fs.osfs import OSFS
+from fs.tempfs import TempFS
 
 
 def _create_sandbox_dir(prefix="pyfilesystem2_sandbox_", home=None):
@@ -62,6 +64,21 @@ def mkdirp(path):
 
 
 class TestCopySimple(unittest.TestCase):
+    @parameterized.expand([(False,), (True,)])
+    def test_copy_file_to_same_os_file_from_different_filesystems(self, hardlink):
+        with TempFS() as src_fs:
+            src_fs.writetext("original.txt", "keep this content")
+            destination = "original.txt"
+            if hardlink:
+                if not hasattr(os, "link"):
+                    self.skipTest("hard links are not supported")
+                destination = "alias.txt"
+                os.link(src_fs.getsyspath("original.txt"), src_fs.getsyspath(destination))
+            with OSFS(src_fs.getsyspath("/")) as dst_fs:
+                with self.assertRaises(errors.IllegalDestination):
+                    fs.copy.copy_file(src_fs, "original.txt", dst_fs, destination)
+            self.assertEqual(src_fs.readtext("original.txt"), "keep this content")
+
     @parameterized.expand([(0,), (1,), (2,), (4,)])
     def test_copy_fs(self, workers):
         namespaces = ("details", "modified")
