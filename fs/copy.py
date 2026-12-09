@@ -3,6 +3,7 @@
 
 from __future__ import print_function, unicode_literals
 
+import os
 import typing
 
 import warnings
@@ -269,6 +270,19 @@ def copy_file_internal(
 
     def _copy_locked():
         if dst_fs.hassyspath(dst_path):
+            if src_fs.hassyspath(src_path):
+                src_sys_path = src_fs.getsyspath(src_path)
+                dst_sys_path = dst_fs.getsyspath(dst_path)
+                try:
+                    same_file = os.path.samefile(src_sys_path, dst_sys_path)
+                except (AttributeError, OSError):
+                    # The destination may not exist, and older Windows
+                    # versions of Python lack samefile.
+                    same_file = os.path.normcase(src_sys_path) == os.path.normcase(
+                        dst_sys_path
+                    )
+                if same_file:
+                    raise IllegalDestination(dst_path)
             with dst_fs.openbin(dst_path, "w") as write_file:
                 src_fs.download(src_path, write_file)
         else:
