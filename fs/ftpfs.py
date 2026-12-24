@@ -10,6 +10,7 @@ import calendar
 import datetime
 import io
 import itertools
+import re
 import socket
 import threading
 from collections import OrderedDict
@@ -587,8 +588,8 @@ class FTPFS(FS):
 
     @classmethod
     def _parse_ftp_time(cls, time_text):
-        # type: (Text) -> Optional[int]
-        """Parse a time from an ftp directory listing."""
+        # type: (Text) -> Optional[float]
+        """Parse an FTP timestamp, including optional fractional seconds."""
         try:
             tm_year = int(time_text[0:4])
             tm_month = int(time_text[4:6])
@@ -601,6 +602,9 @@ class FTPFS(FS):
         epoch_time = calendar.timegm(
             (tm_year, tm_month, tm_day, tm_hour, tm_min, tm_sec)
         )
+        fraction = time_text[14:]
+        if fraction and re.match(r"^\.[0-9]+$", fraction):
+            return epoch_time + float(fraction)
         return epoch_time
 
     @classmethod

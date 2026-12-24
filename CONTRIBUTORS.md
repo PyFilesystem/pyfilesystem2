@@ -24,6 +24,7 @@ Many thanks to the following developers for contributing to this project:
 - [Joseph Atkins-Turkish](https://github.com/Spacerat)
 - [Joshua Tauberer](https://github.com/JoshData)
 - [Justin Charlong](https://github.com/jcharlong)
+- [@liekkas03](https://github.com/liekkas03)
 - [Louis Sautier](https://github.com/sbraz)
 - [Martin Durant](https://github.com/martindurant)
 - [Martin Larralde](https://github.com/althonos)

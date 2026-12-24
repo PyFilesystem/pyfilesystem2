@@ -31,12 +31,12 @@ def epoch_to_datetime(t):  # noqa: D103
 
 @typing.overload
 def epoch_to_datetime(t):  # noqa: D103
-    # type: (int) -> datetime
+    # type: (float) -> datetime
     pass
 
 
 def epoch_to_datetime(t):
-    # type: (Optional[int]) -> Optional[datetime]
+    # type: (Optional[float]) -> Optional[datetime]
     """Convert epoch time to a UTC datetime."""
     if t is None:
         return None
