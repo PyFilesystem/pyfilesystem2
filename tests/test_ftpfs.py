@@ -43,6 +43,11 @@ class TestFTPFSClass(unittest.TestCase):
         t = FTPFS._parse_ftp_time("19740705000000")
         self.assertEqual(t, 142214400)
 
+    def test_parse_ftp_time_fraction(self):
+        self.assertEqual(FTPFS._parse_ftp_time("19740705000000.003"), 142214400.003)
+        self.assertEqual(FTPFS._parse_ftp_time("19700101000000.123456"), 0.123456)
+        self.assertEqual(FTPFS._parse_ftp_time("19740705000000."), 142214400)
+
     def test_parse_mlsx(self):
         info = list(
             FTPFS._parse_mlsx(["create=19740705000000;modify=19740705000000; /foo"])
